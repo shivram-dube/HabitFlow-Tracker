@@ -29,9 +29,10 @@ habits_data.json
 # Playwright browsers (too large for git)
 /ms-playwright/
 
-# Env files
+# Env files (keep .env.example as a safe template)
 .env
 .env.*
+!.env.example
 
 # Logs
 *.log
