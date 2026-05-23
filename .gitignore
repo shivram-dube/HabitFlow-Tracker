@@ -34,5 +34,8 @@ habits_data.json
 .env.*
 !.env.example
 
+# Push helper (contains token logic, keep local only)
+push.sh
+
 # Logs
 *.log
