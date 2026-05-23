@@ -32,7 +32,6 @@
     flex-direction: column;
   }
 
-  /* ── Header ── */
   header {
     background: var(--bg-card);
     padding: 18px 32px;
@@ -42,13 +41,11 @@
     border-bottom: 1px solid #2a3050;
   }
   header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px; }
-  header span { font-size: 0.9rem; color: var(--fg-muted); }
+  header .subtitle { font-size: 0.9rem; color: var(--fg-muted); }
   header .date { margin-left: auto; font-size: 0.85rem; color: var(--fg-muted); }
 
-  /* ── Main ── */
   main { flex: 1; padding: 24px 32px; display: flex; flex-direction: column; gap: 20px; }
 
-  /* ── Add bar ── */
   .add-bar {
     background: var(--bg-card);
     border-radius: var(--radius);
@@ -71,7 +68,6 @@
   .add-bar input:focus { border-color: var(--accent); }
   .add-bar input::placeholder { color: var(--fg-muted); }
 
-  /* ── Buttons ── */
   .btn {
     border: none; cursor: pointer; border-radius: 8px;
     font-size: 0.88rem; font-weight: 600; padding: 10px 20px;
@@ -87,7 +83,6 @@
   .btn-purple  { background: var(--purple); }
   .btn-orange  { background: var(--orange); }
 
-  /* ── Toast ── */
   #toast {
     position: fixed; top: 22px; right: 26px;
     background: var(--bg-card); color: var(--fg-primary);
@@ -97,25 +92,20 @@
     box-shadow: 0 8px 32px rgba(0,0,0,0.5);
     opacity: 0; transform: translateY(-10px);
     transition: opacity 0.25s, transform 0.25s;
-    pointer-events: none; z-index: 999;
-    max-width: 320px;
+    pointer-events: none; z-index: 999; max-width: 320px;
   }
-  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.show  { opacity: 1; transform: translateY(0); }
   #toast.error { border-left-color: var(--danger); }
 
-  /* ── Column headers ── */
   .col-headers {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr;
     padding: 0 20px;
     color: var(--fg-muted);
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 0.78rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
   }
 
-  /* ── Habit list ── */
   #habit-list { display: flex; flex-direction: column; gap: 6px; }
 
   .empty-state {
@@ -136,22 +126,19 @@
     user-select: none;
   }
   .habit-row:nth-child(even) { background: var(--bg-alt); }
-  .habit-row:hover { background: var(--bg-hover); }
+  .habit-row:hover    { background: var(--bg-hover); }
   .habit-row.selected { border-color: var(--accent); background: #1a2e48; }
 
-  .habit-name  { font-size: 0.95rem; font-weight: 600; }
+  .habit-name   { font-size: 0.95rem; font-weight: 600; }
   .habit-streak { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
   .habit-best   { color: var(--fg-muted); font-size: 0.88rem; }
   .habit-last   { color: var(--fg-muted); font-size: 0.85rem; text-align: right; }
 
-  /* ── Action bar ── */
   .action-bar {
     background: var(--bg-card);
     border-top: 1px solid #2a3050;
     padding: 14px 32px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+    display: flex; gap: 10px; flex-wrap: wrap;
   }
 </style>
 </head>
@@ -159,18 +146,17 @@
 
 <header>
   <h1>HabitFlow</h1>
-  <span>Daily Streak Tracker</span>
+  <span class="subtitle">Daily Streak Tracker</span>
   <div class="date" id="today-date"></div>
 </header>
 
 <main>
-  <!-- Add habit -->
   <div class="add-bar">
-    <input type="text" id="habit-input" placeholder="Type a new habit and press Enter…" autocomplete="off">
+    <input type="text" id="habit-input"
+           placeholder="Type a new habit and press Enter…" autocomplete="off">
     <button class="btn btn-success" onclick="addHabit()">+ Add Habit</button>
   </div>
 
-  <!-- Column headers -->
   <div class="col-headers">
     <span>Habit</span>
     <span>Current Streak</span>
@@ -178,63 +164,114 @@
     <span style="text-align:right">Last Done</span>
   </div>
 
-  <!-- Habit rows -->
   <div id="habit-list"></div>
 </main>
 
-<!-- Action buttons -->
 <div class="action-bar">
-  <button class="btn btn-accent"   onclick="markDone()">✔ Mark Done Today</button>
-  <button class="btn btn-danger"   onclick="deleteHabit()">✕ Delete</button>
-  <button class="btn btn-neutral"  onclick="loadHabits()">↺ Refresh</button>
-  <button class="btn btn-purple"   onclick="resetAll()">⚠ Reset All</button>
+  <button class="btn btn-accent"  onclick="markDone()">✔ Mark Done Today</button>
+  <button class="btn btn-danger"  onclick="deleteHabit()">✕ Delete</button>
+  <button class="btn btn-neutral" onclick="render()">↺ Refresh</button>
+  <button class="btn btn-purple"  onclick="resetAll()">⚠ Reset All</button>
 </div>
 
 <div id="toast"></div>
 
 <script>
-  let selectedName = null;
+  // ── Storage ───────────────────────────────────────────────────────────────
+  const STORE_KEY = "habitflow_habits";
 
-  // Date display
-  document.getElementById("today-date").textContent =
-    new Date().toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"});
-
-  // Enter key on input
-  document.getElementById("habit-input").addEventListener("keydown", e => {
-    if (e.key === "Enter") addHabit();
-  });
-
-  function showToast(msg, isError = false) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.className = "show" + (isError ? " error" : "");
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.className = "", 3000);
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+    catch { return {}; }
   }
 
-  async function loadHabits() {
-    const res  = await fetch("/api/habits");
-    const data = await res.json();
+  function save(habits) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(habits));
+  }
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  let habits      = load();   // { name: { name, current_streak, best_streak, last_completed } }
+  let selectedName = null;
+
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function yesterday() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  // ── Core logic ────────────────────────────────────────────────────────────
+  function addHabit() {
+    const input = document.getElementById("habit-input");
+    const name  = input.value.trim();
+    if (!name)             { toast("Habit name cannot be empty.", true); return; }
+    if (habits[name])      { toast(`'${name}' already exists.`, true); return; }
+    habits[name] = { name, current_streak: 0, best_streak: 0, last_completed: null };
+    save(habits);
+    input.value = "";
+    render();
+    toast(`✅ '${name}' added!`);
+  }
+
+  function markDone() {
+    if (!selectedName) { toast("Select a habit row first.", true); return; }
+    const h = habits[selectedName];
+    if (!h) return;
+    const td = today(), yd = yesterday();
+    if (h.last_completed === td) { toast("Already marked done today!", true); return; }
+    h.current_streak = h.last_completed === yd ? h.current_streak + 1 : 1;
+    h.best_streak    = Math.max(h.best_streak, h.current_streak);
+    h.last_completed = td;
+    save(habits);
+    render();
+    toast(`🔥 '${selectedName}' marked done today!`);
+  }
+
+  function deleteHabit() {
+    if (!selectedName) { toast("Select a habit row first.", true); return; }
+    if (!confirm(`Delete '${selectedName}' permanently?`)) return;
+    delete habits[selectedName];
+    save(habits);
+    selectedName = null;
+    render();
+    toast("Habit deleted.");
+  }
+
+  function resetAll() {
+    if (!confirm("Clear ALL habits and streaks? This cannot be undone!")) return;
+    habits = {};
+    save(habits);
+    selectedName = null;
+    render();
+    toast("All data cleared.");
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function render() {
     const list = document.getElementById("habit-list");
     list.innerHTML = "";
     selectedName = null;
 
-    if (!data.length) {
+    const entries = Object.values(habits);
+    if (!entries.length) {
       list.innerHTML = '<div class="empty-state">No habits yet — add one above!</div>';
       return;
     }
 
-    data.forEach((h, i) => {
+    entries.forEach((h, i) => {
       const icon = h.current_streak > 0 ? "🔥" : "💤";
       const last = h.last_completed || "Never";
       const div  = document.createElement("div");
       div.className = "habit-row" + (i % 2 === 1 ? " even" : "");
       div.dataset.name = h.name;
       div.innerHTML = `
-        <span class="habit-name">${escHtml(h.name)}</span>
+        <span class="habit-name">${esc(h.name)}</span>
         <span class="habit-streak">${icon} ${h.current_streak} day(s)</span>
         <span class="habit-best">Best: ${h.best_streak}</span>
-        <span class="habit-last">${escHtml(last)}</span>
+        <span class="habit-last">${esc(last)}</span>
       `;
       div.addEventListener("click", () => selectRow(div, h.name));
       list.appendChild(div);
@@ -249,57 +286,27 @@
     selectedName = name;
   }
 
-  async function addHabit() {
-    const input = document.getElementById("habit-input");
-    const name  = input.value.trim();
-    if (!name) return;
-    const res  = await fetch("/api/habits", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({name})
-    });
-    const data = await res.json();
-    if (data.ok) {
-      input.value = "";
-      showToast(`✅ '${name}' added!`);
-      loadHabits();
-    } else {
-      showToast(data.error, true);
-    }
+  function toast(msg, isError = false) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "show" + (isError ? " error" : "");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.className = "", 3000);
   }
 
-  async function markDone() {
-    if (!selectedName) { showToast("Select a habit row first.", true); return; }
-    const res  = await fetch(`/api/habits/${encodeURIComponent(selectedName)}/done`, {method:"POST"});
-    const data = await res.json();
-    if (data.ok) {
-      showToast(`🔥 '${selectedName}' marked done today!`);
-      loadHabits();
-    } else {
-      showToast(data.error, true);
-    }
+  function esc(s) {
+    return String(s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   }
 
-  async function deleteHabit() {
-    if (!selectedName) { showToast("Select a habit row first.", true); return; }
-    if (!confirm(`Delete '${selectedName}' permanently?`)) return;
-    await fetch(`/api/habits/${encodeURIComponent(selectedName)}`, {method:"DELETE"});
-    showToast(`'${selectedName}' deleted.`);
-    loadHabits();
-  }
+  // ── Init ──────────────────────────────────────────────────────────────────
+  document.getElementById("today-date").textContent =
+    new Date().toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"});
 
-  async function resetAll() {
-    if (!confirm("Clear ALL habits and streaks? This cannot be undone!")) return;
-    await fetch("/api/habits/reset", {method:"POST"});
-    showToast("All data cleared.");
-    loadHabits();
-  }
+  document.getElementById("habit-input")
+    .addEventListener("keydown", e => { if (e.key === "Enter") addHabit(); });
 
-  function escHtml(s) {
-    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
-
-  loadHabits();
+  render();
 </script>
 </body>
 </html>
