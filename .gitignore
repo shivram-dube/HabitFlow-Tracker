@@ -1,0 +1,37 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# User data (local only)
+habits_data.json
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code internal
+.claude/
+.smartroute/
+
+# Playwright browsers (too large for git)
+/ms-playwright/
+
+# Env files
+.env
+.env.*
+
+# Logs
+*.log
